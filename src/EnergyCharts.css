@@ -1,0 +1,181 @@
+.energy-charts-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 24px;
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.energy-chart-card {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  border: 1px solid #f0f0f0;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.energy-chart-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+}
+
+.chart-header {
+  text-align: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #f8f9fa;
+}
+
+.chart-title {
+  margin: 0;
+  color: #2C3E50;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+/* Clean energy section - ABOVE CHART */
+.clean-energy-section {
+  margin-bottom: 24px;
+}
+
+.clean-energy-indicator {
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.clean-energy-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.clean-energy-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clean-energy-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.clean-energy-text {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2C3E50;
+}
+
+.clean-energy-percentage {
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Main chart area */
+.chart-main-area {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.chart-wrapper {
+  height: 220px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Sources list - percentages moved here from chart */
+.sources-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #f8f9fa;
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.source-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.source-item:hover {
+  background-color: #e9ecef;
+}
+
+.source-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.source-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.source-name {
+  font-size: 0.9rem;
+  color: #2C3E50;
+  font-weight: 500;
+}
+
+.source-value {
+  font-size: 0.9rem;
+  color: #2C3E50;
+  font-weight: 600;
+  min-width: 45px;
+  text-align: right;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .energy-charts-container {
+    grid-template-columns: 1fr;
+    padding: 15px;
+    gap: 20px;
+  }
+  
+  .energy-chart-card {
+    padding: 20px;
+  }
+  
+  .clean-energy-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+  
+  .clean-energy-percentage {
+    font-size: 1.6rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .energy-charts-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .energy-chart-card {
+    padding: 16px;
+  }
+  
+  .chart-title {
+    font-size: 1.1rem;
+  }
+}
