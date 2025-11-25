@@ -14,11 +14,13 @@ interface Props {
   energyData: EnergyMix[];
 }
 
+// Colors for pie chart segments
 const COLORS = [
   '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', 
   '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9'
 ];
 
+// Maps API fuel names to human-readable labels
 const ENERGY_LABELS: { [key: string]: string } = {
   gas: 'Natural Gas',
   nuclear: 'Nuclear',
@@ -32,6 +34,7 @@ const ENERGY_LABELS: { [key: string]: string } = {
 };
 
 const EnergyCharts: React.FC<Props> = ({ energyData }) => {
+  // Converts energy mix data to format needed for pie chart
   const prepareChartData = (mixData: { [key: string]: number }) => {
     return Object.entries(mixData)
       .map(([name, value]) => ({
@@ -43,6 +46,7 @@ const EnergyCharts: React.FC<Props> = ({ energyData }) => {
       .sort((a, b) => b.value - a.value);
   };
 
+  // Returns color based on clean energy percentage
   const getCleanEnergyColor = (percentage: number) => {
     if (percentage >= 70) return '#27AE60';
     if (percentage >= 50) return '#F39C12';
@@ -69,7 +73,7 @@ const EnergyCharts: React.FC<Props> = ({ energyData }) => {
               </h3>
             </div>
 
-            {/* Clean energy indicator - ABOVE CHART */}
+            {/* Clean energy indicator - shows total clean energy percentage */}
             <div className="clean-energy-section">
               <div 
                 className="clean-energy-indicator"
@@ -93,7 +97,7 @@ const EnergyCharts: React.FC<Props> = ({ energyData }) => {
               </div>
             </div>
 
-            {/* Main chart area */}
+            {/* Main chart area with pie chart and energy sources list */}
             <div className="chart-main-area">
               <div className="chart-wrapper">
                 <ResponsiveContainer width="100%" height={220}>
@@ -126,7 +130,7 @@ const EnergyCharts: React.FC<Props> = ({ energyData }) => {
                 </ResponsiveContainer>
               </div>
 
-              {/* Sources list with percentages - INSTEAD OF LABELS ON CHART */}
+              {/* Energy sources list with percentages and colors */}
               <div className="sources-list">
                 {chartData.map((item, idx) => (
                   <div key={idx} className="source-item">

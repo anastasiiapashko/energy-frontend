@@ -3,6 +3,7 @@ import axios from 'axios';
 import EnergyCharts from './EnergyCharts';
 import './App.css';
 
+// Defines structure for energy mix data from backend
 interface EnergyMix {
   date: string;
   averageMix: {
@@ -11,6 +12,7 @@ interface EnergyMix {
   cleanEnergyPercentage: number;
 }
 
+// Defines structure for optimal charging window response
 interface OptimalWindow {
   startTime: string;
   endTime: string;
@@ -19,17 +21,20 @@ interface OptimalWindow {
 }
 
 function App() {
+  // State for energy data from backend
   const [energyData, setEnergyData] = useState<EnergyMix[]>([]);
   const [loading, setLoading] = useState(true);
-  const [chargingHours, setChargingHours] = useState<number>(3);
+  const [chargingHours, setChargingHours] = useState<number>(0); // Start with 0 (no selection)
   const [optimalWindow, setOptimalWindow] = useState<OptimalWindow | null>(null);
   const [windowLoading, setWindowLoading] = useState(false);
   const [error, setError] = useState<string>('');
 
+  // Load energy data when component mounts
   useEffect(() => {
     fetchEnergyData();
   }, []);
 
+  // Fetches energy mix data from backend API
   const fetchEnergyData = async () => {
     try {
       setLoading(true);
@@ -44,9 +49,10 @@ function App() {
     }
   };
 
+  // Finds optimal charging time based on user selection
   const findOptimalCharging = async () => {
     if (chargingHours < 1 || chargingHours > 6) {
-      setError('Please enter hours between 1 and 6');
+      setError('Please select hours between 1 and 6');
       return;
     }
 
@@ -69,6 +75,7 @@ function App() {
     }
   };
 
+  // Formats date string to readable format
   const formatDateTime = (dateTimeString: string) => {
     try {
       const date = new Date(dateTimeString);
@@ -85,10 +92,11 @@ function App() {
     }
   };
 
+  // Returns color based on clean energy percentage
   const getCleanEnergyColor = (percentage: number) => {
-    if (percentage >= 70) return '#27AE60';
-    if (percentage >= 50) return '#F39C12';
-    return '#E74C3C';
+    if (percentage >= 70) return '#27AE60'; // Green - good
+    if (percentage >= 50) return '#F39C12'; // Orange - medium
+    return '#E74C3C'; // Red - poor
   };
 
   return (
@@ -96,7 +104,7 @@ function App() {
       <header className="App-header">
         <h1>UK Energy Mix</h1>
         
-        {/* Error Display */}
+        {/* Error Display - shows API errors or validation issues */}
         {error && (
           <div style={{
             backgroundColor: 'rgba(231, 76, 60, 0.1)',
@@ -112,7 +120,7 @@ function App() {
           </div>
         )}
 
-        {/* Charging Time Form */}
+        {/* Charging Time Form - user selects charging duration */}
         <div style={{
           background: 'rgba(255, 255, 255, 0.1)',
           backdropFilter: 'blur(10px)',
@@ -141,54 +149,58 @@ function App() {
               fontSize: '1rem',
               fontWeight: '500'
             }}>
-              Charging Duration (1-6 hours):
+              Charging Duration:
             </label>
             <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-              <input 
-                type="number" 
-                min="1" 
-                max="6" 
+              <select 
                 value={chargingHours}
                 onChange={(e) => setChargingHours(Number(e.target.value))}
-                style={{
-                  flex: '1',
-                  padding: '12px 16px',
-                  border: '2px solid rgba(255, 255, 255, 0.3)',
-                  borderRadius: '8px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                  color: 'white',
-                  fontSize: '1rem',
-                  outline: 'none',
-                  transition: 'border-color 0.2s ease'
-                }}
-                onFocus={(e) => e.target.style.borderColor = 'rgba(255, 255, 255, 0.6)'}
-                onBlur={(e) => e.target.style.borderColor = 'rgba(255, 255, 255, 0.3)'}
-              />
+                className="charging-select"
+              >
+                <option value={0}>Select hours...</option>
+                {[1, 2, 3, 4, 5, 6].map(hour => (
+                  <option key={hour} value={hour}>
+                    {hour} hour{hour !== 1 ? 's' : ''}
+                  </option>
+                ))}
+              </select>
               <button 
                 onClick={findOptimalCharging}
-                disabled={windowLoading}
+                disabled={windowLoading || chargingHours === 0}
                 style={{
                   padding: '12px 24px',
                   border: 'none',
                   borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                  background: chargingHours === 0 
+                    ? 'rgba(255, 255, 255, 0.3)' 
+                    : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                   color: 'white',
                   fontSize: '1rem',
                   fontWeight: '600',
-                  cursor: windowLoading ? 'not-allowed' : 'pointer',
-                  opacity: windowLoading ? 0.7 : 1,
+                  cursor: chargingHours === 0 || windowLoading ? 'not-allowed' : 'pointer',
+                  opacity: chargingHours === 0 || windowLoading ? 0.7 : 1,
                   transition: 'all 0.3s ease',
                   whiteSpace: 'nowrap'
                 }}
-                onMouseOver={(e) => !windowLoading && (e.currentTarget.style.transform = 'translateY(-2px)')}
-                onMouseOut={(e) => !windowLoading && (e.currentTarget.style.transform = 'translateY(0)')}
+                onMouseOver={(e) => chargingHours !== 0 && !windowLoading && (e.currentTarget.style.transform = 'translateY(-2px)')}
+                onMouseOut={(e) => chargingHours !== 0 && !windowLoading && (e.currentTarget.style.transform = 'translateY(0)')}
               >
                 {windowLoading ? '🔍 Searching...' : 'Find Optimal Time'}
               </button>
             </div>
+            {chargingHours === 0 && (
+              <div style={{
+                color: '#F39C12',
+                fontSize: '0.9rem',
+                marginTop: '8px',
+                textAlign: 'center'
+              }}>
+                Please select charging duration
+              </div>
+            )}
           </div>
 
-          {/* Optimal Window Results */}
+          {/* Optimal Window Results - shows best charging time */}
           {optimalWindow && (
             <div style={{
               background: 'rgba(255, 255, 255, 0.95)',
@@ -256,7 +268,7 @@ function App() {
           )}
         </div>
 
-        {/* Energy Charts */}
+        {/* Energy Charts - displays pie charts for 3 days */}
         {loading ? (
           <div className="loading">
             <p>Loading energy data...</p>
